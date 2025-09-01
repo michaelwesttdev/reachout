@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role{
+  User
+  Professional
+}
+
+model Session{
+  id  String @unique @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId],references: [id])
+  token String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model User{
+  id  String @unique @id @default(uuid())
+  username String
+  password String
+  email String?
+  profession String?
+  fullName String?
+  role Role @default(User)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile Profile?
+  isActive Boolean @default(true)
+  chatRooms UsersOnChatRooms[]
+  messages Message[]
+  sessions Session[]
+  stroies Story[]
+}
+model Profile{
+  id  String @unique @id @default(uuid())
+  user User @relation(fields: [userId],references: [id])
+  userId String @unique
+  }
+
+model ChatRoom{
+  id  String @unique @id @default(uuid())
+  users UsersOnChatRooms[]
+  messages Message[]
+}
+
+model Message {
+  id  String @unique @id @default(uuid())
+  senderId String 
+  sender User @relation(fields: [senderId],references: [id])
+  roomId String
+  chatRoom ChatRoom @relation(fields: [roomId],references: [id])
+  content String
+  createdAt DateTime @default(now())
+  read Boolean @default(false)
+}
+
+model Story {
+  id        String   @id @default(uuid())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  title     String
+  content   String
+  mood      String?  // e.g., “hopeful”, “struggling”
+  createdAt DateTime @default(now())
+}
+
+model HelpCenter {
+  id        String   @id @default(uuid())
+  name      String
+  address   String
+  phone     String?
+  latitude  Float
+  longitude Float
+  createdAt DateTime @default(now())
+}
+
+//quiz
+model Quiz {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+  questions Question[]
+}
+
+model Question {
+  id       String   @id @default(uuid())
+  quizId   String
+  quiz     Quiz     @relation(fields: [quizId], references: [id])
+  text     String
+  options  Option[]
+}
+
+model Option {
+  id         String   @id @default(uuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id])
+  text       String
+  isCorrect  Boolean @default(false)
+}
+
+model UsersOnChatRooms{
+  user User  @relation(fields: [userId],references: [id])
+  userId String
+  chatRoom ChatRoom @relation(fields: [chatRoomId],references: [id])
+  chatRoomId String
+
+  @@id([userId,chatRoomId])
+}
+
+
