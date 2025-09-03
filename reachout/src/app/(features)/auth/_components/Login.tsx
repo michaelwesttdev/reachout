@@ -22,6 +22,7 @@ export default function Login({handlePageChange }: Props) {
         }
         await auth?.Login(loginUsername,loginPassword);
         clearForm()
+        router.push("/dashboard")
     }
     const clearForm= ()=>{
         setLoginPassword("");
@@ -78,7 +79,7 @@ export default function Login({handlePageChange }: Props) {
                         <button
                         disabled={auth?.loading}
                             onClick={handleLogin}
-                            className="w-full bg-primary text-primary-foreground py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:bg-primary/90 transition-all duration-200"
+                            className="w-full flex items-center justify-center select-none bg-primary text-primary-foreground py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:bg-primary/90 transition-all duration-200"
                         >
                             {
                                 auth?.loading?(

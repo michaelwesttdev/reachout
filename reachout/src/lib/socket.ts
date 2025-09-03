@@ -1,0 +1,23 @@
+// lib/socket.ts
+"use client";
+
+import { io, Socket } from "socket.io-client";
+
+let socket: Socket | null = null;
+
+export function getSocket(token: string) {
+  if (!socket) {
+    socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:8000", {
+      path: "/ws",
+      transports: ["websocket"],
+      auth: { token }, // sent to server middleware
+      autoConnect: true,
+    });
+  }
+  return socket;
+}
+
+export function disconnectSocket() {
+  socket?.disconnect();
+  socket = null;
+}

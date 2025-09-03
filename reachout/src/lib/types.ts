@@ -10,3 +10,16 @@ export interface Feature {
     color: string;
     hoverColor: string;
 }
+
+export interface User{
+    id:string
+    createdAt: Date;
+    username: string;
+    password: string;
+    email: string;
+    profession: string;
+    fullName: string;
+    role: "User"|"Professional"|"Admin";
+    updatedAt: Date;
+    isActive: boolean;
+}

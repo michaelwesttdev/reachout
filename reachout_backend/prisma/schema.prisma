@@ -14,58 +14,75 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role{
+enum Role {
   User
   Professional
+  Admin
+  SuperAdmin
 }
 
-model Session{
-  id  String @unique @id @default(uuid())
-  userId String
-  user User @relation(fields: [userId],references: [id])
-  token String
-  createdAt DateTime @default(now())
-  expiresAt DateTime
+enum Category {
+  Success
+  Ongoing
 }
 
-model User{
-  id  String @unique @id @default(uuid())
-  username String
-  password String
-  email String?
+enum HelpCenterType {
+  Clinic
+  Hotline
+  Rehab
+  Counseling
+}
+
+model Session {
+  id           String   @id @unique @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  token        String
+  refreshToken String
+  isValid      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+}
+
+model User {
+  id         String             @id @unique @default(uuid())
+  username   String             @unique
+  password   String
+  email      String?
   profession String?
-  fullName String?
-  role Role @default(User)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  profile Profile?
-  isActive Boolean @default(true)
-  chatRooms UsersOnChatRooms[]
-  messages Message[]
-  sessions Session[]
-  stroies Story[]
+  fullName   String?
+  role       Role               @default(User)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  profile    Profile?
+  isActive   Boolean            @default(true)
+  chatRooms  UsersOnChatRooms[]
+  messages   Message[]
+  sessions   Session[]
+  stroies    Story[]
 }
-model Profile{
-  id  String @unique @id @default(uuid())
-  user User @relation(fields: [userId],references: [id])
-  userId String @unique
-  }
 
-model ChatRoom{
-  id  String @unique @id @default(uuid())
-  users UsersOnChatRooms[]
+model Profile {
+  id     String @id @unique @default(uuid())
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
+}
+
+model ChatRoom {
+  id       String             @id @unique @default(uuid())
+  users    UsersOnChatRooms[]
   messages Message[]
 }
 
 model Message {
-  id  String @unique @id @default(uuid())
-  senderId String 
-  sender User @relation(fields: [senderId],references: [id])
-  roomId String
-  chatRoom ChatRoom @relation(fields: [roomId],references: [id])
-  content String
+  id        String   @id @unique @default(uuid())
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  roomId    String
+  chatRoom  ChatRoom @relation(fields: [roomId], references: [id])
+  content   String
   createdAt DateTime @default(now())
-  read Boolean @default(false)
+  read      Boolean  @default(false)
 }
 
 model Story {
@@ -74,34 +91,40 @@ model Story {
   author    User     @relation(fields: [authorId], references: [id])
   title     String
   content   String
-  mood      String?  // e.g., “hopeful”, “struggling”
+  emoji     String
+  category  Category
+  likes     Int
+  mood      String? // e.g., “hopeful”, “struggling”
   createdAt DateTime @default(now())
 }
 
 model HelpCenter {
-  id        String   @id @default(uuid())
+  id        String         @id @default(uuid())
   name      String
   address   String
+  type      HelpCenterType
+  hours     String
+  rating    Int
   phone     String?
-  latitude  Float
-  longitude Float
-  createdAt DateTime @default(now())
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime       @default(now())
 }
 
 //quiz
 model Quiz {
-  id        String   @id @default(uuid())
+  id        String     @id @default(uuid())
   title     String
-  createdAt DateTime @default(now())
+  createdAt DateTime   @default(now())
   questions Question[]
 }
 
 model Question {
-  id       String   @id @default(uuid())
-  quizId   String
-  quiz     Quiz     @relation(fields: [quizId], references: [id])
-  text     String
-  options  Option[]
+  id      String   @id @default(uuid())
+  quizId  String
+  quiz    Quiz     @relation(fields: [quizId], references: [id])
+  text    String
+  options Option[]
 }
 
 model Option {
@@ -109,16 +132,14 @@ model Option {
   questionId String
   question   Question @relation(fields: [questionId], references: [id])
   text       String
-  isCorrect  Boolean @default(false)
+  isCorrect  Boolean  @default(false)
 }
 
-model UsersOnChatRooms{
-  user User  @relation(fields: [userId],references: [id])
-  userId String
-  chatRoom ChatRoom @relation(fields: [chatRoomId],references: [id])
+model UsersOnChatRooms {
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  chatRoom   ChatRoom @relation(fields: [chatRoomId], references: [id])
   chatRoomId String
 
-  @@id([userId,chatRoomId])
+  @@id([userId, chatRoomId])
 }
-
-

@@ -2,8 +2,9 @@
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { generateUsername } from '../utils/user_name_generator'
-import { ArrowLeft, User } from 'lucide-react'
+import { ArrowLeft, Loader, User } from 'lucide-react'
 import { PageType } from '../page'
+import { useAuth } from '@/hooks/use-auth'
 
 type Props = {
     handlePageChange: (page:PageType)=>void
@@ -13,8 +14,9 @@ export default function Signup({handlePageChange }: Props) {
     const [password, setPassword] = useState("")
     const [generatedUsername, setGeneratedUsername] = useState("")
     const [error, setError] = useState("")
-    const router = useRouter()
-    const handleCreateAccount = () => {
+    const router = useRouter();
+    const auth = useAuth();
+    const handleCreateAccount = async() => {
         if (!password.trim()) {
             setError("Please enter a password")
             return
@@ -24,18 +26,8 @@ export default function Signup({handlePageChange }: Props) {
             return
         }
 
-        const username = generateUsername()
-        setGeneratedUsername(username)
-
-        // Store anonymous account
-        localStorage.setItem(
-            "anonymousAuth",
-            JSON.stringify({
-                username,
-                password,
-                createdAt: new Date().toISOString(),
-            }),
-        )
+        await auth?.Register(generatedUsername,password);
+        clearForm()
 
         router.push("/dashboard")
     }
@@ -101,10 +93,15 @@ export default function Signup({handlePageChange }: Props) {
                         )}
 
                         <button
+                        disabled={auth?.loading}
                             onClick={handleCreateAccount}
-                            className="w-full bg-primary text-primary-foreground py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:bg-primary/90 transition-all duration-200"
+                            className="w-full flex items-center justify-center select-none bg-primary text-primary-foreground py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:bg-primary/90 transition-all duration-200"
                         >
-                            Create Account & Continue
+                            {
+                                auth?.loading?(
+                                    <Loader className='animate-spin'/>
+                                ):"Create Account & Continue"
+                            }
                         </button>
                         <p className='mt-4'>Already have an account? <span onClick={()=>{
                             clearForm();
